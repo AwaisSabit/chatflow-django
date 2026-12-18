@@ -1,4 +1,5 @@
 import json
+import time
 
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
@@ -7,6 +8,8 @@ from django.utils import timezone
 from .models import Conversation, Membership, Message, Presence, Room
 
 MAX_BODY = 2000
+RATE_LIMIT_MESSAGES = 20
+RATE_LIMIT_WINDOW_SECONDS = 10
 
 
 class BaseChatConsumer(AsyncWebsocketConsumer):
@@ -22,6 +25,7 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
         if not await self.authorised():
             await self.close(code=4403)
             return
+        self._sent_at = []
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.accept()
 
@@ -47,11 +51,21 @@ class BaseChatConsumer(AsyncWebsocketConsumer):
             if not body:
                 await self.send_json({"type": "error", "error": "Message is empty."})
                 return
+            now = time.monotonic()
+            self._sent_at = [
+                t for t in self._sent_at if now - t < RATE_LIMIT_WINDOW_SECONDS
+            ]
+            if len(self._sent_at) >= RATE_LIMIT_MESSAGES:
+                await self.send_json(
+                    {"type": "error", "error": "Slow down — too many messages."}
+                )
+                return
             if len(body) > MAX_BODY:
                 await self.send_json(
                     {"type": "error", "error": f"Message is over {MAX_BODY} characters."}
                 )
                 return
+            self._sent_at.append(now)
             message = await self.save_message(body)
             await self.channel_layer.group_send(
                 self.group_name,
