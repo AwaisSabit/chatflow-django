@@ -1,0 +1,15 @@
+{% extends "chat/base.html" %}
+{% load static %}
+{% block title %}{{ room.name }} · ChatFlow{% endblock %}
+{% block content %}
+<h1>{{ room.name }}</h1>
+{% if room.description %}<p>{{ room.description }}</p>{% endif %}
+<p class="muted">Members:
+  {% for member in members %}
+    <span class="dot {% if member.presence.is_online %}online{% endif %}" data-presence-user="{{ member.username }}"></span>{{ member.username }}{% if not forloop.last %}, {% endif %}
+  {% endfor %}
+</p>
+{% include "chat/_chat_panel.html" %}
+<form method="post" action="{% url 'room_leave' room.slug %}">{% csrf_token %}<button type="submit">Leave room</button></form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'chat/js/chat.js' %}"></script>{% endblock %}

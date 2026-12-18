@@ -1,0 +1,10 @@
+{% extends "chat/base.html" %}
+{% block title %}Create room · ChatFlow{% endblock %}
+{% block content %}
+<h1>Create a room</h1>
+<form method="post" class="card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Create room</button>
+</form>
+{% endblock %}

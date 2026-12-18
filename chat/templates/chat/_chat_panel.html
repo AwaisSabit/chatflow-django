@@ -1,0 +1,20 @@
+<div id="chat-panel" data-ws-path="{{ ws_path }}" data-username="{{ user.username }}">
+  <div id="messages" class="messages">
+    {% for msg in history %}
+      <div class="msg {% if msg.sender_id == user.id %}mine{% endif %}">
+        <span class="sender">{{ msg.sender.username }}</span>
+        <span class="body">{{ msg.body }}</span>
+        <span class="time">{{ msg.created_at|date:"d M, h:i A" }}</span>
+      </div>
+    {% empty %}
+      <p class="muted" id="empty-note">No messages yet. Say salaam.</p>
+    {% endfor %}
+  </div>
+  <p id="typing" class="typing" aria-live="polite"></p>
+  <form id="chat-form">
+    <input id="chat-input" type="text" maxlength="2000" autocomplete="off"
+           placeholder="Type a message and press Enter" autofocus>
+    <button type="submit">Send</button>
+  </form>
+  <p id="chat-status" class="muted">Connecting…</p>
+</div>

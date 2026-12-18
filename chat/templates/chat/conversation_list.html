@@ -1,0 +1,13 @@
+{% extends "chat/base.html" %}
+{% block title %}Messages · ChatFlow{% endblock %}
+{% block content %}
+<h1>Private messages</h1>
+{% for row in conv_rows %}
+  <div class="row">
+    <span class="dot {% if row.other.presence.is_online %}online{% endif %}" data-presence-user="{{ row.other.username }}"></span>
+    <a href="{% url 'conversation_detail' row.conversation.pk %}"><strong>{{ row.other.username }}</strong></a>
+    {% if row.unread %}<span class="badge">{{ row.unread }} unread</span>{% endif %}
+    {% if row.last_message %}<div class="muted">{{ row.last_message.sender.username }}: {{ row.last_message.body|truncatechars:80 }}</div>{% endif %}
+  </div>
+{% empty %}<p class="muted">No conversations yet. <a href="{% url 'people_list' %}">Find people</a>.</p>{% endfor %}
+{% endblock %}

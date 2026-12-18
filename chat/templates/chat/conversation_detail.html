@@ -1,0 +1,14 @@
+{% extends "chat/base.html" %}
+{% load static %}
+{% block title %}{{ other.username }} · ChatFlow{% endblock %}
+{% block content %}
+<h1>
+  <span class="dot {% if other.presence.is_online %}online{% endif %}" data-presence-user="{{ other.username }}"></span>
+  {{ other.username }}
+  <span class="muted" data-presence-label="{{ other.username }}">{% if other.presence.is_online %}online{% else %}offline{% endif %}</span>
+</h1>
+{% include "chat/_chat_panel.html" %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'chat/js/chat.js' %}"></script>
+{% endblock %}

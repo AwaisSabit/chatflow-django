@@ -1,0 +1,43 @@
+{% extends "chat/base.html" %}
+{% block content %}
+<h1>Assalam-o-Alaikum, {{ user.username }}</h1>
+
+<section>
+  <h2>Your rooms</h2>
+  {% for row in room_rows %}
+    <div class="row">
+      <a href="{% url 'room_detail' row.room.slug %}"><strong>{{ row.room.name }}</strong></a>
+      <span class="muted">{{ row.member_count }} members</span>
+      {% if row.unread %}<span class="badge">{{ row.unread }} unread</span>{% endif %}
+      {% if row.last_message %}<div class="muted">{{ row.last_message.sender.username }}: {{ row.last_message.body|truncatechars:80 }}</div>{% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">No rooms yet. <a href="{% url 'room_list' %}">Browse rooms</a> or <a href="{% url 'room_create' %}">create one</a>.</p>
+  {% endfor %}
+</section>
+
+<section>
+  <h2>Private messages</h2>
+  {% for row in conv_rows %}
+    <div class="row">
+      <span class="dot {% if row.other.presence.is_online %}online{% endif %}" data-presence-user="{{ row.other.username }}"></span>
+      <a href="{% url 'conversation_detail' row.conversation.pk %}"><strong>{{ row.other.username }}</strong></a>
+      {% if row.unread %}<span class="badge">{{ row.unread }} unread</span>{% endif %}
+      {% if row.last_message %}<div class="muted">{{ row.last_message.body|truncatechars:80 }}</div>{% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">No private conversations yet. <a href="{% url 'people_list' %}">Find people</a>.</p>
+  {% endfor %}
+</section>
+
+<section>
+  <h2>People</h2>
+  {% for person in people %}
+    <div class="row">
+      <span class="dot {% if person.presence.is_online %}online{% endif %}" data-presence-user="{{ person.username }}"></span>
+      {{ person.username }}
+      <span class="muted" data-presence-label="{{ person.username }}">{% if person.presence.is_online %}online{% else %}offline{% endif %}</span>
+    </div>
+  {% empty %}<p class="muted">No other users yet.</p>{% endfor %}
+</section>
+{% endblock %}

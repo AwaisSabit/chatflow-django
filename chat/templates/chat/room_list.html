@@ -1,0 +1,24 @@
+{% extends "chat/base.html" %}
+{% block title %}Rooms · ChatFlow{% endblock %}
+{% block content %}
+<h1>Chat rooms</h1>
+<p><a class="button" href="{% url 'room_create' %}">Create a room</a></p>
+{% for row in room_rows %}
+  <div class="row">
+    {% if row.is_member %}
+      <a href="{% url 'room_detail' row.room.slug %}"><strong>{{ row.room.name }}</strong></a>
+    {% else %}
+      <strong>{{ row.room.name }}</strong>
+    {% endif %}
+    <span class="muted">{{ row.member_count }} members</span>
+    {% if row.unread %}<span class="badge">{{ row.unread }} unread</span>{% endif %}
+    {% if row.room.description %}<div>{{ row.room.description }}</div>{% endif %}
+    {% if row.last_message %}<div class="muted">Last: {{ row.last_message.sender.username }}: {{ row.last_message.body|truncatechars:80 }}</div>{% endif %}
+    {% if row.is_member %}
+      <form method="post" action="{% url 'room_leave' row.room.slug %}" class="inline">{% csrf_token %}<button type="submit">Leave</button></form>
+    {% else %}
+      <form method="post" action="{% url 'room_join' row.room.slug %}" class="inline">{% csrf_token %}<button type="submit">Join</button></form>
+    {% endif %}
+  </div>
+{% empty %}<p class="muted">No rooms yet. Create the first one.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "chat/base.html" %}
+{% block title %}Register · ChatFlow{% endblock %}
+{% block content %}
+<h1>Create your account</h1>
+<form method="post" class="card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Register</button>
+</form>
+<p>Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+{% endblock %}

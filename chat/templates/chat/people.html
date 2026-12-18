@@ -1,0 +1,15 @@
+{% extends "chat/base.html" %}
+{% block title %}People · ChatFlow{% endblock %}
+{% block content %}
+<h1>People</h1>
+{% for person in people %}
+  <div class="row">
+    <span class="dot {% if person.presence.is_online %}online{% endif %}" data-presence-user="{{ person.username }}"></span>
+    <strong>{{ person.username }}</strong>
+    <span class="muted" data-presence-label="{{ person.username }}">{% if person.presence.is_online %}online{% else %}offline{% endif %}</span>
+    <form method="post" action="{% url 'conversation_start' person.username %}" class="inline">
+      {% csrf_token %}<button type="submit">Message</button>
+    </form>
+  </div>
+{% empty %}<p class="muted">No other users yet.</p>{% endfor %}
+{% endblock %}
