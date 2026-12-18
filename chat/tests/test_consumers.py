@@ -136,3 +136,24 @@ class ConversationConsumerTests(TransactionTestCase):
         self.assertEqual(event["is_typing"], False)
         await ali.disconnect()
         await fatima.disconnect()
+
+
+class RateLimitTests(TransactionTestCase):
+    def setUp(self):
+        self.ali = make_user("ali")
+        self.room = make_room("General", creator=self.ali, members=[self.ali])
+        self.path = f"/ws/chat/room/{self.room.slug}/"
+        self.headers = {"ali": ws_headers(self.ali)}
+
+    async def test_flood_of_messages_is_rate_limited(self):
+        comm = communicator(self.path, self.headers["ali"])
+        await comm.connect()
+        for number in range(20):
+            await comm.send_json_to({"type": "message", "body": f"msg {number}"})
+            event = await comm.receive_json_from()
+            self.assertEqual(event["type"], "message")
+        await comm.send_json_to({"type": "message", "body": "one too many"})
+        event = await comm.receive_json_from()
+        self.assertEqual(event["type"], "error")
+        self.assertIn("Slow down", event["error"])
+        await comm.disconnect()
