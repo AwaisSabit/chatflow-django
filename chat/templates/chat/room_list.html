@@ -2,6 +2,7 @@
 {% block title %}Rooms · ChatFlow{% endblock %}
 {% block content %}
 <h1>Chat rooms</h1>
+<form method="get" class="search"><input type="text" name="q" value="{{ query }}" placeholder="Search rooms"><button type="submit">Search</button></form>
 <p><a class="button" href="{% url 'room_create' %}">Create a room</a></p>
 {% for row in room_rows %}
   <div class="row">

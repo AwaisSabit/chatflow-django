@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Max, Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -83,11 +83,20 @@ def home(request):
     )
 
 
+def healthz(request):
+    return JsonResponse({"status": "ok", "service": "chatflow"})
+
+
 @login_required
 def room_list(request):
+    query = request.GET.get("q", "").strip()
     rooms = _annotated_rooms().order_by("name")
+    if query:
+        rooms = rooms.filter(Q(name__icontains=query) | Q(description__icontains=query))
     return render(
-        request, "chat/room_list.html", {"room_rows": _room_rows(request.user, rooms)}
+        request,
+        "chat/room_list.html",
+        {"room_rows": _room_rows(request.user, rooms), "query": query},
     )
 
 
@@ -141,12 +150,15 @@ def room_leave(request, slug):
 
 @login_required
 def people_list(request):
+    query = request.GET.get("q", "").strip()
     people = (
         User.objects.exclude(pk=request.user.pk)
         .select_related("presence")
         .order_by("username")
     )
-    return render(request, "chat/people.html", {"people": people})
+    if query:
+        people = people.filter(username__icontains=query)
+    return render(request, "chat/people.html", {"people": people, "query": query})
 
 
 @login_required
