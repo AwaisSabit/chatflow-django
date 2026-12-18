@@ -8,17 +8,29 @@
   var typingEl = document.getElementById("typing");
   var statusEl = document.getElementById("chat-status");
   var scheme = window.location.protocol === "https:" ? "wss://" : "ws://";
-  var socket = new WebSocket(scheme + window.location.host + panel.dataset.wsPath);
+  var socket = null;
+  var reconnectDelay = 1000;
   var typingTimer = null;
   var typingSent = false;
 
   function scrollDown() { box.scrollTop = box.scrollHeight; }
   scrollDown();
 
-  socket.onopen = function () { statusEl.textContent = "Connected — messages are live."; };
-  socket.onclose = function () { statusEl.textContent = "Disconnected. Refresh the page to reconnect."; };
+  function connect() {
+    socket = new WebSocket(scheme + window.location.host + panel.dataset.wsPath);
+    socket.onopen = function () {
+      reconnectDelay = 1000;
+      statusEl.textContent = "Connected — messages are live.";
+    };
+    socket.onclose = function () {
+      statusEl.textContent = "Disconnected. Reconnecting…";
+      setTimeout(connect, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+    };
+    socket.onmessage = handleMessage;
+  }
 
-  socket.onmessage = function (event) {
+  function handleMessage(event) {
     var data = JSON.parse(event.data);
     if (data.type === "message") {
       var note = document.getElementById("empty-note");
@@ -46,7 +58,7 @@
   };
 
   function sendTyping(isTyping) {
-    if (socket.readyState === WebSocket.OPEN) {
+    if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify({ type: "typing", is_typing: isTyping }));
     }
   }
@@ -60,10 +72,11 @@
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var body = input.value.trim();
-    if (!body || socket.readyState !== WebSocket.OPEN) return;
+    if (!body || !socket || socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify({ type: "message", body: body }));
     input.value = "";
     sendTyping(false);
     typingSent = false;
   });
+  connect();
 })();
