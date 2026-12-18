@@ -11,6 +11,7 @@
 <header class="topbar">
   <a class="brand" href="{% url 'home' %}">ChatFlow</a>
   <nav>
+      <button type="button" id="theme-toggle" class="linkbtn" style="color:#fff">Dark</button>
     {% if user.is_authenticated %}
       <a href="{% url 'room_list' %}">Rooms</a>
       <a href="{% url 'conversation_list' %}">Messages</a>
@@ -32,6 +33,16 @@
 {% if user.is_authenticated %}
 <script src="{% static 'chat/js/presence.js' %}"></script>
 {% endif %}
+<script>
+  (function () {
+    var saved = localStorage.getItem("chatflow-theme");
+    if (saved === "dark") document.body.classList.add("dark");
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      var dark = document.body.classList.toggle("dark");
+      localStorage.setItem("chatflow-theme", dark ? "dark" : "light");
+    });
+  })();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

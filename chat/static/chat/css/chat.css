@@ -24,3 +24,14 @@ input[type="text"], input[type="email"], input[type="password"] { width: 100%; p
 .typing { min-height: 20px; color: #64748b; font-style: italic; }
 #chat-form { display: flex; gap: 8px; margin-top: 10px; }
 #chat-form input { flex: 1; margin: 0; }
+
+/* Dark mode, toggled from the top bar and remembered per browser. */
+body.dark { background: #0f172a; color: #e2e8f0; }
+body.dark .card, body.dark .row, body.dark .messages { background: #1e293b; border-color: #334155; }
+body.dark .msg { background: #334155; }
+body.dark .msg.mine { background: #14532d; }
+body.dark .msg .sender { color: #86efac; }
+body.dark input[type="text"], body.dark input[type="email"], body.dark input[type="password"] {
+  background: #0f172a; color: #e2e8f0; border-color: #475569;
+}
+body.dark .muted { color: #94a3b8; }
