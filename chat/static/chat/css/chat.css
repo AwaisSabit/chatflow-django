@@ -1,0 +1,26 @@
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f6f7f9; color: #1c2333; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #14532d; }
+.topbar a, .topbar .who { color: #fff; text-decoration: none; margin-right: 14px; }
+.brand { font-weight: 700; font-size: 20px; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+.card, .row { background: #fff; border: 1px solid #e2e6ee; border-radius: 10px; padding: 14px 16px; margin: 10px 0; }
+button, .button { background: #15803d; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+button:hover, .button:hover { background: #166534; }
+.linkbtn { background: none; padding: 0; }
+.inline { display: inline; }
+input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 9px 11px; border: 1px solid #c9d1de; border-radius: 8px; margin: 4px 0 10px; }
+.badge { background: #dc2626; color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; margin-left: 8px; }
+.muted { color: #64748b; font-size: 14px; }
+.flash { background: #dcfce7; border: 1px solid #86efac; padding: 10px 14px; border-radius: 8px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; margin-right: 6px; }
+.dot.online { background: #22c55e; }
+.messages { background: #fff; border: 1px solid #e2e6ee; border-radius: 10px; padding: 14px; height: 55vh; overflow-y: auto; }
+.msg { margin: 8px 0; max-width: 78%; background: #eef2f7; border-radius: 12px; padding: 8px 12px; }
+.msg.mine { margin-left: auto; background: #dcfce7; }
+.msg .sender { display: block; font-weight: 600; font-size: 13px; color: #14532d; }
+.msg .time { display: block; font-size: 11px; color: #94a3b8; margin-top: 2px; }
+.typing { min-height: 20px; color: #64748b; font-style: italic; }
+#chat-form { display: flex; gap: 8px; margin-top: 10px; }
+#chat-form input { flex: 1; margin: 0; }
